@@ -1,0 +1,153 @@
+#!/data/data/com.termux/files/usr/bin/python3
+# -*- coding: utf-8 -*-
+
+import requests
+import os
+from datetime import datetime
+import urllib3
+
+# Disable SSL warnings
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+def show_banner():
+    print("""
+    🚀 WEB SOURCE CODE SCANNER
+    ═══════════════════════════════
+    📱 Termux Edition | Professional Tool
+    🔥 Developed with Python
+    ═══════════════════════════════
+    """)
+
+def get_website_url():
+    """Get website URL from user"""
+    print("\n📡 STEP 1: ENTER TARGET WEBSITE")
+    print("   Example: https://google.com or example.com")
+    print("   " + "─" * 40)
+    
+    url = input("   🌍 Website URL: ").strip()
+    
+    if not url.startswith(('http://', 'https://')):
+        url = 'https://' + url
+    
+    return url
+
+def get_filename():
+    """Get filename from user"""
+    print("\n💾 STEP 2: CHOOSE OUTPUT FILENAME")
+    print("   Example: website_source.html or scan_result.txt")
+    print("   " + "─" * 40)
+    
+    filename = input("   📁 Output filename: ").strip()
+    
+    if not '.' in filename:
+        filename += '.html'
+    
+    return filename
+
+def scan_and_save_to_storage(url, filename):
+    """Scan website and save to internal storage"""
+    print(f"\n🔍 STEP 3: SCANNING IN PROGRESS")
+    print("   " + "─" * 40)
+    print(f"   🎯 Target: {url}")
+    print("   ⏳ Please wait, scanning website...")
+    
+    try:
+        # Advanced request with better handling
+        response = requests.get(
+            url, 
+            timeout=15,
+            verify=False,
+            headers={
+                'User-Agent': 'Mozilla/5.0 (Linux; Android 10; SM-G975F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Mobile Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                'Accept-Language': 'en-US,en;q=0.5',
+                'Accept-Encoding': 'gzip, deflate',
+                'Connection': 'keep-alive',
+                'Upgrade-Insecure-Requests': '1'
+            }
+        )
+        
+        print(f"   ✅ HTTP Status: {response.status_code}")
+        print(f"   📊 Content Size: {len(response.content)} bytes")
+        
+        # Storage path
+        storage_path = "/storage/emulated/0/Download"
+        
+        # Create directory if not exists
+        if not os.path.exists(storage_path):
+            os.makedirs(storage_path, exist_ok=True)
+        
+        full_path = os.path.join(storage_path, filename)
+        
+        print(f"   💾 Saving to: {full_path}")
+        
+        # Save file with professional formatting
+        with open(full_path, 'w', encoding='utf-8') as file:
+            file.write("<!-- ========================================== -->\n")
+            file.write("<!-- 🚀 WEBSITE SOURCE CODE SCAN REPORT -->\n")
+            file.write("<!-- 📱 Termux Professional Scanner -->\n")
+            file.write("<!-- ========================================== -->\n")
+            file.write(f"<!-- 🌍 Target URL: {url} -->\n")
+            file.write(f"<!-- 📅 Scan Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} -->\n")
+            file.write(f"<!-- 📡 HTTP Status: {response.status_code} -->\n")
+            file.write(f"<!-- 💾 File Size: {len(response.content)} bytes -->\n")
+            file.write("<!-- ========================================== -->\n\n")
+            file.write(response.text)
+        
+        return full_path, len(response.content)
+        
+    except requests.exceptions.Timeout:
+        print("   ❌ ERROR: Connection timeout - Site may be slow or blocked")
+        return None, 0
+    except requests.exceptions.ConnectionError:
+        print("   ❌ ERROR: Connection failed - Check internet or site availability")
+        return None, 0
+    except requests.exceptions.RequestException as e:
+        print(f"   ❌ ERROR: Request failed - {e}")
+        return None, 0
+    except Exception as e:
+        print(f"   ❌ UNEXPECTED ERROR: {e}")
+        return None, 0
+
+def main():
+    show_banner()
+    
+    # Step 1: Get website URL
+    website_url = get_website_url()
+    
+    # Step 2: Get filename
+    filename = get_filename()
+    
+    # Step 3: Scan and save
+    file_path, file_size = scan_and_save_to_storage(website_url, filename)
+    
+    if file_path:
+        # Success message
+        print("\n" + "═" * 50)
+        print("🎉 SCAN COMPLETED SUCCESSFULLY!")
+        print("═" * 50)
+        print(f"🌐 Website: {website_url}")
+        print(f"📁 File: {filename}")
+        print(f"💾 Size: {file_size} bytes")
+        print(f"📍 Path: {file_path}")
+        print("\n📱 NEXT STEPS:")
+        print("   • Open your File Manager app")
+        print("   • Go to Download folder")
+        print("   • Open the file to view source code")
+        print("   • Or use: cat " + filename)
+        print("\n⚡ TIP: Use code editors for better viewing")
+        print("═" * 50)
+    else:
+        print("\n" + "═" * 50)
+        print("❌ SCAN FAILED!")
+        print("═" * 50)
+        print("💡 TROUBLESHOOTING:")
+        print("   • Check internet connection")
+        print("   • Verify website URL")
+        print("   • Try different website")
+        print("   • Check if site is accessible in browser")
+        print("═" * 50)
+
+if __name__ == "__main__":
+    main()
+    
